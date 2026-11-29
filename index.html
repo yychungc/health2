@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Healthy Habits Tracker</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f2f4f1;
+      color: #23302a;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 15px;
+    }
+
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 22px 16px 40px;
+    }
+
+    h1 { margin: 0 0 6px; font-size: 25px; }
+
+    .intro {
+      margin: 0 0 20px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #6b7770;
+    }
+
+    h2 { margin: 0 0 8px; font-size: 15px; color: #4c5a52; }
+    h3 { margin: 26px 0 10px; font-size: 17px; }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .box {
+      flex: 1;
+      min-width: 180px;
+      padding: 14px;
+      background: #ffffff;
+      border: 1px solid #dde3dc;
+      border-radius: 8px;
+    }
+
+    .big { margin: 0; font-size: 25px; font-weight: bold; }
+    .big small { font-size: 12px; font-weight: normal; color: #6b7770; }
+
+    .small { margin: 6px 0 0; font-size: 12px; color: #6b7770; }
+
+    .bar-bg {
+      height: 8px;
+      margin-top: 9px;
+      border-radius: 4px;
+      background: #edf0ec;
+    }
+
+    .bar-fill { width: 0; height: 8px; border-radius: 4px; }
+
+    .blue { background: #7fb6c9; }
+    .orange { background: #e9a86a; }
+    .green { background: #7ea860; }
+
+    select, input, button {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    select, input {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 7px;
+      border: 1px solid #cdd6cd;
+      border-radius: 5px;
+      background: #ffffff;
+      color: #23302a;
+    }
+
+    button {
+      padding: 9px;
+      border: 0;
+      border-radius: 5px;
+      background: #4a7c5c;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    button:hover { background: #3d6a4e; }
+
+    .buttons { display: flex; gap: 8px; }
+    .buttons button { flex: 1; }
+
+    .message {
+      height: 20px;
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #4a7c5c;
+    }
+
+    .chart {
+      display: flex;
+      gap: 8px;
+      height: 140px;
+      margin-top: 14px;
+    }
+
+    .col {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .bar {
+      width: 100%;
+      min-height: 2px;
+      border-radius: 3px 3px 0 0;
+      background: #7fb6c9;
+    }
+
+    .day {
+      margin-top: 5px;
+      font-size: 11px;
+      color: #6b7770;
+      text-align: center;
+    }
+
+    .board-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #edf0ec;
+      font-size: 14px;
+    }
+
+    .board-row:last-child { border-bottom: 0; }
+
+    .board-row.me {
+      padding: 8px 6px;
+      border-radius: 5px;
+      background: #f3f7ec;
+      font-weight: bold;
+    }
+
+    .rec {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid #edf0ec;
+      font-size: 14px;
+    }
+
+    .rec:last-child { border-bottom: 0; }
+    .rec .small { display: inline; margin: 0; }
+
+    .x {
+      margin-left: 6px;
+      padding: 0 4px;
+      border: 0;
+      background: none;
+      color: #a15b4b;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .x:hover { background: none; color: #7d3f31; }
+
+    .empty {
+      margin: 0;
+      padding: 10px 0;
+      font-size: 13px;
+      color: #88938b;
+    }
+
+    .questionnaire {
+      margin: 24px auto 0;
+      text-align: center;
+    }
+
+    @media (max-width: 620px) {
+      .box { min-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <h1>Healthy Habits Tracker</h1>
+  <div class="row">
+    <div class="box">
+      <h2>Water</h2>
+      <p class="big"><b id="water">0</b> <small>ml</small></p>
+      <div class="bar-bg"><div class="bar-fill blue" id="waterBar"></div></div>
+      <p class="small" id="waterNote">0% of 2000 ml goal</p>
+    </div>
+    <div class="box">
+      <h2>Calories eaten</h2>
+      <p class="big"><b id="intake">0</b> <small>kcal</small></p>
+      <div class="bar-bg"><div class="bar-fill orange" id="intakeBar"></div></div>
+      <p class="small" id="intakeNote">Net: 0 kcal</p>
+    </div>
+    <div class="box">
+      <h2>Exercise burned</h2>
+      <p class="big"><b id="burned">0</b> <small>kcal</small></p>
+      <div class="bar-bg"><div class="bar-fill green" id="burnedBar"></div></div>
+      <p class="small" id="burnedNote">0 min today</p>
+    </div>
+    <div class="box">
+      <h2>Today's points</h2>
+      <p class="big"><b id="points">0</b> <small>pts</small></p>
+      <p class="small" id="countNote">0 records today</p>
+    </div>
+  </div>
+
+  <h3>Log an activity</h3>
+
+  <div class="row">
+    <div class="box">
+      <h2>Water</h2>
+      <div class="buttons">
+        <button onclick="addWater(250)">+250 ml</button>
+        <button onclick="addWater(500)">+500 ml</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>Meal</h2>
+      <select id="meal">
+        <option value="600">Rice meal</option>
+        <option value="550">Noodles</option>
+        <option value="350">Sandwich</option>
+        <option value="200">Salad</option>
+        <option value="120">Fruit bowl</option>
+        <option value="250">Snacks</option>
+      </select>
+      <button onclick="addMeal()">Add meal</button>
+    </div>
+
+    <div class="box">
+      <h2>Exercise</h2>
+      <select id="exercise">
+        <option value="4">Walking</option>
+        <option value="10">Running</option>
+        <option value="7">Cycling</option>
+        <option value="6">Gym</option>
+        <option value="9">Swimming</option>
+        <option value="6">Badminton</option>
+      </select>
+      <input id="minutes" type="number" min="1" max="180" value="30">
+      <button onclick="addExercise()">Add exercise</button>
+    </div>
+  </div>
+
+  <p class="message" id="message"></p>
+
+  <h3>Your week</h3>
+
+  <div class="row">
+    <div class="box">
+      <h2>Water per day</h2>
+      <p class="small">Last 7 days</p>
+      <div class="chart" id="chart"></div>
+    </div>
+
+    <div class="box">
+      <h2>Leaderboard</h2>
+      <p class="small">Points today. Classmates below are demo data, not real users.</p>
+      <div id="board"></div>
+    </div>
+  </div>
+
+  <h3>Today's activity</h3>
+
+  <div class="row">
+    <div class="box">
+      <div id="history"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* ---- data stays in this browser ---- */
+
+  var records = [];
+  var nextId = Date.now();
+  var messageTimer = null;
+
+  var saved = localStorage.getItem("hht_records");
+  if (saved !== null) {
+    records = JSON.parse(saved);
+  }
+
+  function saveRecords() {
+    localStorage.setItem("hht_records", JSON.stringify(records));
+  }
+
+  /* ---- small helpers ---- */
+
+  function twoDigits(n) {
+    if (n < 10) {
+      return "0" + n;
+    }
+    return "" + n;
+  }
+
+  function dateText(d) {
+    return d.getFullYear() + "-" + twoDigits(d.getMonth() + 1) + "-" + twoDigits(d.getDate());
+  }
+
+  function timeText(d) {
+    return d.getHours() + ":" + twoDigits(d.getMinutes());
+  }
+
+  /* add up everything that happened on one day */
+  function dayTotals(date) {
+    var water = 0;
+    var intake = 0;
+    var burned = 0;
+    var minutes = 0;
+    var meals = 0;
+
+    for (var i = 0; i < records.length; i++) {
+      if (records[i].date === date) {
+        if (records[i].type === "water") {
+          water = water + records[i].amount;
+        }
+        if (records[i].type === "meal") {
+          intake = intake + records[i].amount;
+          meals = meals + 1;
+        }
+        if (records[i].type === "exercise") {
+          burned = burned + records[i].amount;
+          minutes = minutes + records[i].minutes;
+        }
+      }
+    }
+
+    return { water: water, intake: intake, burned: burned, minutes: minutes, meals: meals };
+  }
+
+  /* each habit has a point limit, so one habit cannot push the score too high */
+  function countPoints(water, minutes, meals) {
+    var waterPoints = Math.floor(water / 100);
+    if (waterPoints > 20) {
+      waterPoints = 20;
+    }
+
+    var minutePoints = Math.floor(minutes / 5);
+    if (minutePoints > 20) {
+      minutePoints = 20;
+    }
+
+    var mealPoints = meals * 5;
+    if (mealPoints > 15) {
+      mealPoints = 15;
+    }
+
+    return waterPoints + minutePoints + mealPoints;
+  }
+
+  /* ---- adding records ---- */
+
+  function addWater(ml) {
+    var now = new Date();
+    records.push({
+      id: "r" + nextId,
+      type: "water",
+      amount: ml,
+      minutes: 0,
+      label: "Water",
+      date: dateText(now),
+      time: timeText(now)
+    });
+    nextId = nextId + 1;
+    saveRecords();
+    showAll();
+    showMessage(ml + " ml of water added.");
+  }
+
+  function addMeal() {
+    var box = document.getElementById("meal");
+    var kcal = Number(box.value);
+    var food = box.options[box.selectedIndex].text;
+    var now = new Date();
+
+    records.push({
+      id: "r" + nextId,
+      type: "meal",
+      amount: kcal,
+      minutes: 0,
+      label: food,
+      date: dateText(now),
+      time: timeText(now)
+    });
+    nextId = nextId + 1;
+    saveRecords();
+    showAll();
+    showMessage(food + " added (" + kcal + " kcal).");
+  }
+
+  function addExercise() {
+    var box = document.getElementById("exercise");
+    var minutes = Number(document.getElementById("minutes").value);
+
+    if (minutes < 1 || minutes > 180) {
+      showMessage("Please enter minutes between 1 and 180.");
+      return;
+    }
+
+    var rate = Number(box.value);
+    var burned = Math.round(minutes * rate);
+    var activity = box.options[box.selectedIndex].text;
+    var now = new Date();
+
+    records.push({
+      id: "r" + nextId,
+      type: "exercise",
+      amount: burned,
+      minutes: minutes,
+      label: activity,
+      date: dateText(now),
+      time: timeText(now)
+    });
+    nextId = nextId + 1;
+    saveRecords();
+    showAll();
+    showMessage(activity + " " + minutes + " min = " + burned + " kcal.");
+  }
+
+  function deleteRecord(id) {
+    for (var i = 0; i < records.length; i++) {
+      if (records[i].id === id) {
+        records.splice(i, 1);
+        break;
+      }
+    }
+    saveRecords();
+    showAll();
+    showMessage("Record deleted.");
+  }
+
+  function showMessage(text) {
+    var box = document.getElementById("message");
+    box.innerHTML = text;
+    clearTimeout(messageTimer);
+    messageTimer = setTimeout(function () {
+      box.innerHTML = "";
+    }, 2500);
+  }
+
+  /* ---- drawing the page ---- */
+
+  function showAll() {
+    showToday();
+    showChart();
+    showBoard();
+    showHistory();
+  }
+
+  function showToday() {
+    var today = dateText(new Date());
+    var totals = dayTotals(today);
+
+    var waterPercent = Math.round(totals.water / 2000 * 100);
+    if (waterPercent > 100) {
+      waterPercent = 100;
+    }
+
+    var intakePercent = Math.round(totals.intake / 2000 * 100);
+    if (intakePercent > 100) {
+      intakePercent = 100;
+    }
+
+    var burnedPercent = Math.round(totals.burned / 300 * 100);
+    if (burnedPercent > 100) {
+      burnedPercent = 100;
+    }
+
+    var points = countPoints(totals.water, totals.minutes, totals.meals);
+
+    document.getElementById("water").innerHTML = totals.water;
+    document.getElementById("intake").innerHTML = totals.intake;
+    document.getElementById("burned").innerHTML = totals.burned;
+    document.getElementById("points").innerHTML = points;
+
+    document.getElementById("waterBar").style.width = waterPercent + "%";
+    document.getElementById("intakeBar").style.width = intakePercent + "%";
+    document.getElementById("burnedBar").style.width = burnedPercent + "%";
+
+    document.getElementById("waterNote").innerHTML = waterPercent + "% of 2000 ml goal";
+    document.getElementById("intakeNote").innerHTML = "Net: " + (totals.intake - totals.burned) + " kcal";
+    document.getElementById("burnedNote").innerHTML = totals.minutes + " min today";
+
+    var count = 0;
+    for (var i = 0; i < records.length; i++) {
+      if (records[i].date === today) {
+        count = count + 1;
+      }
+    }
+    document.getElementById("countNote").innerHTML = count + " records today";
+  }
+
+  function showChart() {
+    var dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var data = [];
+    var biggest = 1;
+
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date();
+      d.setDate(d.getDate() - i);
+      var water = dayTotals(dateText(d)).water;
+      if (water > biggest) {
+        biggest = water;
+      }
+      data.push({ name: dayNames[d.getDay()], value: water });
+    }
+
+    var html = "";
+    for (var j = 0; j < data.length; j++) {
+      var height = Math.round(data[j].value / biggest * 110);
+      html = html + '<div class="col">';
+      html = html + '<div class="bar" style="height:' + height + 'px" title="' + data[j].value + ' ml"></div>';
+      html = html + '<span class="day">' + data[j].name + '</span>';
+      html = html + '</div>';
+    }
+    document.getElementById("chart").innerHTML = html;
+  }
+
+  function showBoard() {
+    var totals = dayTotals(dateText(new Date()));
+    var myPoints = countPoints(totals.water, totals.minutes, totals.meals);
+
+    var players = [
+      { name: "Morgan", points: 42 },
+      { name: "Sam", points: 35 },
+      { name: "Alex", points: 28 },
+      { name: "You", points: myPoints, me: true }
+    ];
+
+    players.sort(function (a, b) {
+      return b.points - a.points;
+    });
+
+    var html = "";
+    for (var i = 0; i < players.length; i++) {
+      html = html + '<div class="board-row';
+      if (players[i].me) {
+        html = html + " me";
+      }
+      html = html + '">';
+      html = html + "<span>" + (i + 1) + ". " + players[i].name + "</span>";
+      html = html + "<span>" + players[i].points + " pts</span>";
+      html = html + "</div>";
+    }
+    document.getElementById("board").innerHTML = html;
+  }
+
+  function showHistory() {
+    var today = dateText(new Date());
+    var html = "";
+    var count = 0;
+
+    for (var i = records.length - 1; i >= 0; i--) {
+      if (records[i].date !== today) {
+        continue;
+      }
+      count = count + 1;
+
+      var value = "";
+      if (records[i].type === "water") {
+        value = "+" + records[i].amount + " ml";
+      }
+      if (records[i].type === "meal") {
+        value = "+" + records[i].amount + " kcal";
+      }
+      if (records[i].type === "exercise") {
+        value = "-" + records[i].amount + " kcal (" + records[i].minutes + " min)";
+      }
+
+      html = html + '<div class="rec">';
+      html = html + "<span>" + records[i].label + ' <span class="small">' + records[i].time + "</span></span>";
+      html = html + "<span>" + value;
+      html = html + ' <button class="x" onclick="deleteRecord(\'' + records[i].id + '\')">x</button>';
+      html = html + "</span>";
+      html = html + "</div>";
+    }
+
+    if (count === 0) {
+      document.getElementById("history").innerHTML = '<p class="empty">Nothing logged today yet.</p>';
+    } else {
+      document.getElementById("history").innerHTML = html;
+    }
+  }
+
+  /* ---- start ---- */
+
+  showAll();
+</script>
+
+<div class="questionnaire">
+  <p>Help us improve the Healthy Habits Tracker by sharing your experience. Your feedback will help us understand what works well and what we can make better.</p>
+  <p><a href="https://forms.gle/jbhRurfa6hZJoSy29" target="_blank" rel="noopener noreferrer">Open the questionnaire</a></p>
+</div>
+
+</body>
+</html>
